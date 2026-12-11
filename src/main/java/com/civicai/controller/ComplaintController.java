@@ -6,8 +6,6 @@ import com.civicai.entity.Complaint;
 import com.civicai.service.ComplaintService;
 import com.civicai.service.ImageStorageService;
 
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -16,8 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.nio.file.NoSuchFileException;
 import java.util.List;
 import java.util.Map;
 
@@ -105,7 +102,6 @@ public class ComplaintController {
         return ResponseEntity.ok(complaints);
     }
 
-    // Officer assesses complaint severity and affected area
     @PutMapping("/officer/{id}/priority-assessment")
     public ResponseEntity<ComplaintResponse> assessComplaintPriority(
             Authentication authentication,
@@ -139,8 +135,9 @@ public class ComplaintController {
         return ResponseEntity.ok(new ComplaintResponse(complaint));
     }
 
+    // Citizen, assigned officer or admin retrieves complaint image.
     @GetMapping("/{id}/image")
-    public ResponseEntity<Resource> getComplaintImage(
+    public ResponseEntity<byte[]> getComplaintImage(
             Authentication authentication,
             @PathVariable Long id) throws IOException {
 
@@ -153,13 +150,13 @@ public class ComplaintController {
             return ResponseEntity.notFound().build();
         }
 
-        Path imagePath = imageStorageService.getImagePath(
-                complaint.getImagePath());
-
-        return loadImage(imagePath, "complaint-image");
+        return loadImage(
+                complaint.getImagePath(),
+                "complaint-image"
+        );
     }
 
-    // Officer uploads resolution proof
+    // Officer uploads resolution proof.
     @PostMapping(
             value = "/officer/{id}/resolve",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE
@@ -180,9 +177,9 @@ public class ComplaintController {
         return ResponseEntity.ok(new ComplaintResponse(complaint));
     }
 
-    // Citizen, assigned officer or admin retrieves resolution proof
+    // Citizen, assigned officer or admin retrieves resolution proof.
     @GetMapping("/{id}/resolution-image")
-    public ResponseEntity<Resource> getResolutionImage(
+    public ResponseEntity<byte[]> getResolutionImage(
             Authentication authentication,
             @PathVariable Long id) throws IOException {
 
@@ -195,10 +192,10 @@ public class ComplaintController {
             return ResponseEntity.notFound().build();
         }
 
-        Path imagePath = imageStorageService.getImagePath(
-                complaint.getResolutionImagePath());
-
-        return loadImage(imagePath, "resolution-proof");
+        return loadImage(
+                complaint.getResolutionImagePath(),
+                "resolution-proof"
+        );
     }
 
     @PutMapping("/officer/{id}/status")
@@ -217,33 +214,29 @@ public class ComplaintController {
         return ResponseEntity.ok(new ComplaintResponse(complaint));
     }
 
-    // Common method for serving complaint and resolution images
-    private ResponseEntity<Resource> loadImage(
-            Path imagePath,
-            String fileName) throws IOException {
+    // Common method for local and Cloudinary images.
+    private ResponseEntity<byte[]> loadImage(
+            String imageReference,
+            String downloadName) throws IOException {
 
-        if (!Files.exists(imagePath) ||
-                !Files.isRegularFile(imagePath)) {
+        try {
+
+            ImageStorageService.ImageContent content =
+                    imageStorageService.loadImage(imageReference);
+
+            return ResponseEntity.ok()
+                    .contentType(
+                            MediaType.parseMediaType(content.contentType())
+                    )
+                    .header(
+                            HttpHeaders.CONTENT_DISPOSITION,
+                            "inline; filename=\"" + downloadName + "\""
+                    )
+                    .body(content.bytes());
+
+        } catch (NoSuchFileException exception) {
 
             return ResponseEntity.notFound().build();
         }
-
-        Resource resource = new UrlResource(imagePath.toUri());
-
-        String contentType = Files.probeContentType(imagePath);
-
-        if (contentType == null ||
-                !contentType.startsWith("image/")) {
-
-            contentType = MediaType.APPLICATION_OCTET_STREAM_VALUE;
-        }
-
-        return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(contentType))
-                .header(
-                        HttpHeaders.CONTENT_DISPOSITION,
-                        "inline; filename=\"" + fileName + "\""
-                )
-                .body(resource);
     }
 }
