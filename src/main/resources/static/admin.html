@@ -1,0 +1,406 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicAI | Admin Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="dashboard-body">
+
+<div class="admin-layout">
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="logo">C</div>
+            <div>
+                <h2>CivicAI</h2>
+                <span>SMART CITY PLATFORM</span>
+            </div>
+        </div>
+
+        <p class="menu-heading">ADMIN WORKSPACE</p>
+
+        <nav class="sidebar-nav">
+            <a href="admin.html" class="active">
+                <span class="nav-icon">▦</span> Dashboard
+            </a>
+            <a href="#complaints">
+                <span class="nav-icon">▤</span> All Complaints
+            </a>
+            <a href="#departments">
+                <span class="nav-icon">◫</span> Departments
+            </a>
+            <a href="#officers">
+                <span class="nav-icon">♙</span> Officers
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+
+            <div class="sidebar-user">
+                <div class="user-avatar">A</div>
+                <div class="sidebar-user-details">
+                    <strong>Administrator</strong>
+                    <span>Admin Account</span>
+                </div>
+            </div>
+
+            <button id="logoutButton" type="button">↪ Logout</button>
+
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <p class="breadcrumb">ADMIN WORKSPACE / OVERVIEW</p>
+                <h1>Admin Dashboard</h1>
+                <p>Monitor your city's civic services and complaints.</p>
+            </div>
+
+            <div class="topbar-user">
+                <div class="account-details">
+                    <span>Signed in as</span>
+                    <strong id="adminEmail">Administrator</strong>
+                </div>
+                <div class="user-avatar topbar-avatar">A</div>
+            </div>
+
+        </header>
+
+        <section class="welcome-section">
+            <h2>Welcome, Administrator!</h2>
+            <p>Here's the overall performance of your CivicAI platform.</p>
+        </section>
+
+        <!-- PLATFORM OVERVIEW -->
+
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+                <h2>Platform Overview</h2>
+                <p>Key statistics from across the platform.</p>
+            </div>
+
+            <section class="stats-grid">
+
+                <div class="stat-card total-card">
+                    <div class="stat-top">
+                        <span>Total Citizens</span>
+                        <div class="stat-icon">♙</div>
+                    </div>
+                    <h2 id="totalCitizens">0</h2>
+                    <p class="stat-description">Registered citizens</p>
+                </div>
+
+                <div class="stat-card progress-card">
+                    <div class="stat-top">
+                        <span>Total Officers</span>
+                        <div class="stat-icon">♧</div>
+                    </div>
+                    <h2 id="totalOfficers">0</h2>
+                    <p class="stat-description">Registered officers</p>
+                </div>
+
+                <div class="stat-card pending-card">
+                    <div class="stat-top">
+                        <span>Total Complaints</span>
+                        <div class="stat-icon">▤</div>
+                    </div>
+                    <h2 id="totalComplaints">0</h2>
+                    <p class="stat-description">Main civic complaints</p>
+                </div>
+
+                <div class="stat-card resolved-card">
+                    <div class="stat-top">
+                        <span>Citizen Reports</span>
+                        <div class="stat-icon">✓</div>
+                    </div>
+                    <h2 id="totalCitizenReports">0</h2>
+                    <p class="stat-description">Total citizen submissions</p>
+                </div>
+
+            </section>
+
+        </section>
+
+        <!-- COMPLAINT STATUS -->
+
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+                <h2>Complaint Status</h2>
+                <p>Track the progress of civic complaints.</p>
+            </div>
+
+            <section class="stats-grid">
+
+                <div class="stat-card pending-card">
+                    <div class="stat-top">
+                        <span>Pending</span>
+                        <div class="stat-icon">◷</div>
+                    </div>
+                    <h2 id="pendingComplaints">0</h2>
+                    <p class="stat-description">Awaiting action</p>
+                </div>
+
+                <div class="stat-card progress-card">
+                    <div class="stat-top">
+                        <span>In Progress</span>
+                        <div class="stat-icon">↻</div>
+                    </div>
+                    <h2 id="inProgressComplaints">0</h2>
+                    <p class="stat-description">Currently being handled</p>
+                </div>
+
+                <div class="stat-card resolved-card">
+                    <div class="stat-top">
+                        <span>Resolved</span>
+                        <div class="stat-icon">✓</div>
+                    </div>
+                    <h2 id="resolvedComplaints">0</h2>
+                    <p class="stat-description">Successfully completed</p>
+                </div>
+
+                <div class="stat-card critical-card">
+                    <div class="stat-top">
+                        <span>Escalated</span>
+                        <div class="stat-icon">!</div>
+                    </div>
+                    <h2 id="escalatedComplaints">0</h2>
+                    <p class="stat-description">Require attention</p>
+                </div>
+
+            </section>
+
+        </section>
+
+        <!-- ESCALATION MONITORING -->
+
+        <section class="complaints-section">
+
+            <div class="section-header">
+                <div>
+                    <h2>Escalation Monitoring</h2>
+                    <p>Monitor complaints based on pending duration.</p>
+                </div>
+            </div>
+
+            <section class="stats-grid">
+
+                <div class="stat-card warning-card">
+                    <div class="stat-top">
+                        <span>Warning</span>
+                        <div class="stat-icon">!</div>
+                    </div>
+                    <h2 id="warningComplaints">0</h2>
+                    <p class="stat-description">Approaching overdue threshold</p>
+                </div>
+
+                <div class="stat-card overdue-card">
+                    <div class="stat-top">
+                        <span>Overdue</span>
+                        <div class="stat-icon">◷</div>
+                    </div>
+                    <h2 id="overdueComplaints">0</h2>
+                    <p class="stat-description">Pending beyond expected time</p>
+                </div>
+
+                <div class="stat-card critical-card">
+                    <div class="stat-top">
+                        <span>Critical</span>
+                        <div class="stat-icon">!</div>
+                    </div>
+                    <h2 id="criticalComplaints">0</h2>
+                    <p class="stat-description">Require urgent attention</p>
+                </div>
+
+            </section>
+
+        </section>
+
+        <!-- DEPARTMENTS -->
+
+        <section class="complaints-section" id="departments">
+
+            <div class="section-header">
+                <div>
+                    <h2>Department Overview</h2>
+                    <p>Department-wise complaint distribution.</p>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>DEPARTMENT</th>
+                        <th>TOTAL COMPLAINTS</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="departmentsTable"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- OFFICERS -->
+
+        <section class="complaints-section" id="officers">
+
+            <div class="section-header">
+                <div>
+                    <h2>Officer Management</h2>
+                    <p>Register and manage officers in the CivicAI platform.</p>
+                </div>
+
+                <button id="addOfficerButton" type="button">
+                    + Add Officer
+                </button>
+            </div>
+
+            <!-- ADD OFFICER FORM -->
+
+            <div id="addOfficerPanel" class="add-officer-panel" hidden>
+
+                <div class="section-header">
+                    <div>
+                        <h2>Register New Officer</h2>
+                        <p>Enter the officer's account and department details.</p>
+                    </div>
+
+                    <button id="closeOfficerForm" type="button">
+                        Close
+                    </button>
+                </div>
+
+                <form id="addOfficerForm">
+
+                    <div class="officer-form-grid">
+
+                        <div class="form-group">
+                            <label for="officerName">Full Name</label>
+                            <input type="text" id="officerName"
+                                   placeholder="Enter full name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="officerEmailInput">Email Address</label>
+                            <input type="email" id="officerEmailInput"
+                                   placeholder="Enter email address" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="officerPhone">Phone Number</label>
+                            <input type="tel" id="officerPhone"
+                                   placeholder="Enter phone number">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="officerPassword">Initial Password</label>
+                            <input type="password" id="officerPassword"
+                                   placeholder="Create initial password"
+                                   minlength="8" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="officerDepartment">Department</label>
+                            <select id="officerDepartment" required>
+                                <option value="">Select Department</option>
+                                <option value="Sanitation Department">Sanitation Department</option>
+                                <option value="Road Department">Road Department</option>
+                                <option value="Electrical Department">Electrical Department</option>
+                                <option value="Water Supply Department">Water Supply Department</option>
+                                <option value="Drainage Department">Drainage Department</option>
+                                <option value="Central Review">Central Review</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <p id="officerFormMessage"></p>
+
+                    <button type="submit" id="createOfficerButton">
+                        Create Officer Account
+                    </button>
+
+                </form>
+
+            </div>
+
+            <!-- REGISTERED OFFICERS TABLE -->
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>OFFICER ID</th>
+                        <th>NAME</th>
+                        <th>EMAIL ADDRESS</th>
+                        <th>ROLE</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="officersTable"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- ALL COMPLAINTS -->
+
+        <section class="complaints-section" id="complaints">
+
+            <div class="section-header">
+                <div>
+                    <h2>All Complaints</h2>
+                    <p>Monitor complaints across all departments.</p>
+                </div>
+
+                <button id="refreshButton" type="button">
+                    ↻ Refresh
+                </button>
+            </div>
+
+            <p id="complaintMessage">Loading complaints...</p>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>COMPLAINT ID</th>
+                        <th>CATEGORY</th>
+                        <th>DEPARTMENT</th>
+                        <th>STATUS</th>
+                        <th>PRIORITY</th>
+                        <th>REPORTS</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="complaintsTable"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            <span>CivicAI Smart City Citizen Service Platform</span>
+            <span>Your City, Your Voice.</span>
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="js/admin.js"></script>
+
+</body>
+</html>

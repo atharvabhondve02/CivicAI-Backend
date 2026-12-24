@@ -46,6 +46,17 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
+                        // Allow browser to load web pages and assets
+                        .requestMatchers(
+                                "/",
+                                "/index.html",
+                                "/officer.html",
+                                "/admin.html",
+                                "/css/**",
+                                "/js/**"
+                        ).permitAll()
+
+                        // Public authentication endpoints
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/auth/login",
@@ -53,18 +64,22 @@ public class SecurityConfig {
                                 "/api/users/register"
                         ).permitAll()
 
+                        // Administrator-only APIs
                         .requestMatchers("/api/users/admin/**")
                         .hasRole("ADMIN")
 
                         .requestMatchers("/api/admin/**")
                         .hasRole("ADMIN")
 
-                        .requestMatchers("/api/officer/**")
-                        .hasAnyRole("OFFICER", "ADMIN")
-
+                        // Officer-only complaint APIs
                         .requestMatchers("/api/complaints/officer/**")
                         .hasRole("OFFICER")
 
+                        // Other officer APIs
+                        .requestMatchers("/api/officer/**")
+                        .hasAnyRole("OFFICER", "ADMIN")
+
+                        // Everything else requires authentication
                         .anyRequest().authenticated()
                 )
 
@@ -76,4 +91,3 @@ public class SecurityConfig {
         return http.build();
     }
 }
-

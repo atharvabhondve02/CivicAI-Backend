@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicAI | Officer Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="dashboard-body">
+
+<div class="officer-layout">
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="logo">C</div>
+            <div>
+                <h2>CivicAI</h2>
+                <span>SMART CITY PLATFORM</span>
+            </div>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav class="sidebar-nav">
+            <a href="officer.html" class="active">
+                <span class="nav-icon">▦</span> Dashboard
+            </a>
+            <a href="#complaints">
+                <span class="nav-icon">▤</span> My Complaints
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="user-avatar">O</div>
+                <div class="sidebar-user-details">
+                    <strong>Department Officer</strong>
+                    <span>Officer Account</span>
+                </div>
+            </div>
+
+            <button id="logoutButton" type="button">↪ Logout</button>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="breadcrumb">MAIN MENU / DASHBOARD</p>
+                <h1>Dashboard</h1>
+                <p>Welcome to your department workspace.</p>
+            </div>
+
+            <div class="topbar-user">
+                <div class="account-details">
+                    <span>Signed in as</span>
+                    <strong id="officerEmail">Officer</strong>
+                </div>
+                <div class="user-avatar topbar-avatar">O</div>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <h2>Good to see you!</h2>
+            <p>Here is the current overview of your assigned complaints.</p>
+        </section>
+
+        <section class="stats-grid">
+
+            <div class="stat-card total-card">
+                <div class="stat-top">
+                    <span>Total Complaints</span>
+                    <div class="stat-icon">▤</div>
+                </div>
+                <h2 id="totalComplaints">0</h2>
+                <p class="stat-description">Assigned to your department</p>
+            </div>
+
+            <div class="stat-card pending-card">
+                <div class="stat-top">
+                    <span>Pending</span>
+                    <div class="stat-icon">◷</div>
+                </div>
+                <h2 id="pendingComplaints">0</h2>
+                <p class="stat-description">Awaiting action</p>
+            </div>
+
+            <div class="stat-card progress-card">
+                <div class="stat-top">
+                    <span>In Progress</span>
+                    <div class="stat-icon">↻</div>
+                </div>
+                <h2 id="progressComplaints">0</h2>
+                <p class="stat-description">Currently being handled</p>
+            </div>
+
+            <div class="stat-card resolved-card">
+                <div class="stat-top">
+                    <span>Resolved</span>
+                    <div class="stat-icon">✓</div>
+                </div>
+                <h2 id="resolvedComplaints">0</h2>
+                <p class="stat-description">Successfully completed</p>
+            </div>
+
+        </section>
+
+        <section class="complaints-section" id="complaints">
+
+            <div class="section-header">
+                <div>
+                    <h2>Department Complaints</h2>
+                    <p>Review and manage complaints assigned to your department.</p>
+                </div>
+
+                <button id="refreshButton" type="button">↻ Refresh</button>
+            </div>
+
+            <p id="complaintMessage">Loading complaints...</p>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>COMPLAINT ID</th>
+                        <th>CATEGORY</th>
+                        <th>LOCATION</th>
+                        <th>STATUS</th>
+                        <th>PRIORITY</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="complaintsTable"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            <span>CivicAI Smart City Citizen Service Platform</span>
+            <span>Your City, Your Voice.</span>
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="js/officer.js"></script>
+
+</body>
+</html>
