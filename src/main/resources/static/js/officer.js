@@ -15,6 +15,8 @@ const resolvedComplaints = document.getElementById("resolvedComplaints");
 const refreshButton = document.getElementById("refreshButton");
 const logoutButton = document.getElementById("logoutButton");
 
+const complaintImageUrls = new Set();
+
 if (!token || role !== "OFFICER") {
     window.location.href = "index.html";
 }
@@ -23,13 +25,17 @@ if (email) {
     officerEmail.textContent = email;
 }
 
+// =================================
 // LOAD COMPLAINTS
+// =================================
 
 async function loadComplaints() {
+
     refreshButton.disabled = true;
     complaintMessage.textContent = "Loading complaints...";
 
     try {
+
         const response = await fetch("/api/complaints/officer", {
             method: "GET",
             headers: {
@@ -54,17 +60,25 @@ async function loadComplaints() {
         displayComplaints(complaints);
 
     } catch (error) {
+
         complaintMessage.textContent = error.message;
+        clearComplaintImageUrls();
         complaintsTable.replaceChildren();
 
     } finally {
+
         refreshButton.disabled = false;
+
     }
 }
 
+// =================================
 // DISPLAY COMPLAINTS
+// =================================
 
 function displayComplaints(complaints) {
+
+    clearComplaintImageUrls();
     complaintsTable.replaceChildren();
 
     let pending = 0;
@@ -86,6 +100,10 @@ function displayComplaints(complaints) {
         const row = document.createElement("tr");
 
         addCell(row, complaint.id);
+
+        // Original citizen complaint photo
+        addOfficerComplaintImageCell(row, complaint);
+
         addCell(row, complaint.category || "N/A");
         addCell(row, complaint.location || "N/A");
 
@@ -157,6 +175,7 @@ function displayComplaints(complaints) {
 
         row.appendChild(actionCell);
         complaintsTable.appendChild(row);
+
     });
 
     totalComplaints.textContent = complaints.length;
@@ -169,7 +188,151 @@ function displayComplaints(complaints) {
         : "Showing " + complaints.length + " complaint(s).";
 }
 
-// CREATE PHOTO UPLOAD CONTROLS
+// ========================================
+// OFFICER: ORIGINAL COMPLAINT PHOTO
+// ========================================
+
+function addOfficerComplaintImageCell(row, complaint) {
+
+    const cell = document.createElement("td");
+    cell.className = "complaint-photo-cell";
+
+    if (!complaint.imagePath) {
+        cell.textContent = "No photo";
+        cell.className += " complaint-photo-empty";
+        row.appendChild(cell);
+        return;
+    }
+
+    cell.textContent = "Loading photo...";
+    row.appendChild(cell);
+
+    loadOfficerComplaintImage(complaint.id, cell);
+}
+
+async function loadOfficerComplaintImage(complaintId, cell) {
+
+    try {
+
+        const response = await fetch(
+            "/api/complaints/" + encodeURIComponent(complaintId) + "/image",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        if (!response.ok) {
+            cell.textContent = "Photo unavailable";
+            return;
+        }
+
+        const blob = await response.blob();
+
+        if (!blob.type.startsWith("image/")) {
+            cell.textContent = "Invalid photo";
+            return;
+        }
+
+        const imageUrl = URL.createObjectURL(blob);
+        complaintImageUrls.add(imageUrl);
+
+        const image = document.createElement("img");
+
+        image.src = imageUrl;
+        image.alt = "Original complaint photo";
+        image.className = "complaint-photo-thumbnail";
+        image.title = "Click to view full photo";
+
+        image.addEventListener("click", function () {
+            showOfficerComplaintImage(imageUrl, complaintId);
+        });
+
+        cell.replaceChildren(image);
+
+    } catch (error) {
+
+        cell.textContent = "Photo unavailable";
+        console.error("Officer complaint photo error:", error);
+
+    }
+}
+
+// ========================================
+// ENLARGE COMPLAINT PHOTO
+// ========================================
+
+function showOfficerComplaintImage(imageUrl, complaintId) {
+
+    let modal = document.getElementById("officerComplaintImageModal");
+
+    if (!modal) {
+
+        modal = document.createElement("div");
+        modal.id = "officerComplaintImageModal";
+        modal.className = "complaint-image-modal";
+
+        const content = document.createElement("div");
+        content.className = "complaint-image-modal-content";
+
+        const closeButton = document.createElement("button");
+        closeButton.type = "button";
+        closeButton.textContent = "×";
+        closeButton.className = "complaint-image-close";
+
+        const heading = document.createElement("h3");
+        heading.id = "officerComplaintImageHeading";
+
+        const fullImage = document.createElement("img");
+        fullImage.id = "officerComplaintFullImage";
+        fullImage.alt = "Full complaint photo";
+
+        closeButton.addEventListener("click", function () {
+            modal.hidden = true;
+        });
+
+        modal.addEventListener("click", function (event) {
+            if (event.target === modal) {
+                modal.hidden = true;
+            }
+        });
+
+        content.appendChild(closeButton);
+        content.appendChild(heading);
+        content.appendChild(fullImage);
+
+        modal.appendChild(content);
+        document.body.appendChild(modal);
+    }
+
+    document.getElementById("officerComplaintImageHeading").textContent =
+        "Problem Photo — Complaint #" + complaintId;
+
+    document.getElementById("officerComplaintFullImage").src = imageUrl;
+
+    modal.hidden = false;
+}
+
+function clearComplaintImageUrls() {
+
+    complaintImageUrls.forEach(function (url) {
+        URL.revokeObjectURL(url);
+    });
+
+    complaintImageUrls.clear();
+
+    const modal = document.getElementById("officerComplaintImageModal");
+
+    if (modal) {
+        modal.hidden = true;
+    }
+}
+
+// =================================
+// CREATE RESOLUTION PHOTO UPLOAD
+// =================================
 
 function createResolutionUpload(complaint, container) {
 
@@ -276,7 +439,9 @@ function createResolutionUpload(complaint, container) {
     container.appendChild(uploadPanel);
 }
 
+// =================================
 // UPLOAD RESOLUTION PHOTO
+// =================================
 
 async function uploadResolutionPhoto(
     complaintId,
@@ -321,7 +486,10 @@ async function uploadResolutionPhoto(
         }
 
         message.textContent = "Complaint resolved successfully!";
-        window.alert("Resolution photo uploaded and complaint resolved successfully!");
+
+        window.alert(
+            "Resolution photo uploaded and complaint resolved successfully!"
+        );
 
         await loadComplaints();
 
@@ -331,20 +499,28 @@ async function uploadResolutionPhoto(
         button.disabled = false;
         fileInput.disabled = false;
         button.textContent = "Upload & Resolve";
+
     }
 }
 
+// =================================
 // ADD TABLE CELL
+// =================================
 
 function addCell(row, value) {
+
     const cell = document.createElement("td");
     cell.textContent = value ?? "N/A";
+
     row.appendChild(cell);
 }
 
+// =================================
 // ADD STATUS BADGE
+// =================================
 
 function addBadgeCell(row, value, className) {
+
     const cell = document.createElement("td");
     const badge = document.createElement("span");
 
@@ -355,7 +531,9 @@ function addBadgeCell(row, value, className) {
     row.appendChild(cell);
 }
 
+// =================================
 // STATUS STYLING
+// =================================
 
 function getStatusClass(status) {
 
@@ -378,7 +556,9 @@ function getStatusClass(status) {
     return "status-badge status-default";
 }
 
+// =================================
 // PRIORITY STYLING
+// =================================
 
 function getPriorityClass(priority) {
 
@@ -403,18 +583,23 @@ function getPriorityClass(priority) {
     return "priority-badge priority-default";
 }
 
+// =================================
 // FORMAT STATUS
+// =================================
 
 function formatStatus(status) {
 
     if (status === "SUBMITTED") return "Pending";
+    if (status === "PENDING") return "Pending";
     if (status === "IN_PROGRESS") return "In Progress";
     if (status === "RESOLVED") return "Resolved";
 
     return status || "Unknown";
 }
 
+// =================================
 // ASSESS COMPLAINT PRIORITY
+// =================================
 
 async function assessComplaintPriority(complaint, button) {
 
@@ -480,6 +665,7 @@ async function assessComplaintPriority(complaint, button) {
         }
 
         window.alert("Priority assessment saved successfully!");
+
         await loadComplaints();
 
     } catch (error) {
@@ -487,10 +673,13 @@ async function assessComplaintPriority(complaint, button) {
         window.alert(error.message);
         button.disabled = false;
         button.textContent = "Assess Priority";
+
     }
 }
 
+// =================================
 // UPDATE COMPLAINT STATUS
+// =================================
 
 async function updateComplaintStatus(complaintId, newStatus, button) {
 
@@ -529,6 +718,7 @@ async function updateComplaintStatus(complaintId, newStatus, button) {
         }
 
         window.alert("Complaint status updated successfully!");
+
         await loadComplaints();
 
     } catch (error) {
@@ -536,18 +726,25 @@ async function updateComplaintStatus(complaintId, newStatus, button) {
         window.alert(error.message);
         button.disabled = false;
         button.textContent = "Start Work";
+
     }
 }
 
+// =================================
 // REFRESH BUTTON
+// =================================
 
 refreshButton.addEventListener("click", function () {
     loadComplaints();
 });
 
+// =================================
 // LOGOUT
+// =================================
 
 logoutButton.addEventListener("click", function () {
+
+    clearComplaintImageUrls();
 
     sessionStorage.removeItem("CIVICAI_TOKEN");
     sessionStorage.removeItem("CIVICAI_ROLE");
@@ -556,7 +753,9 @@ logoutButton.addEventListener("click", function () {
     window.location.href = "index.html";
 });
 
+// =================================
 // INITIAL LOAD
+// =================================
 
 if (token && role === "OFFICER") {
     loadComplaints();

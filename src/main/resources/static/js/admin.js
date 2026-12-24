@@ -12,16 +12,17 @@ const departmentsTable = document.getElementById("departmentsTable");
 const officersTable = document.getElementById("officersTable");
 const complaintMessage = document.getElementById("complaintMessage");
 
+const complaintImageUrls = new Set();
+
 if (!token || role !== "ADMIN") {
     window.location.href = "index.html";
 }
 
-if (email) {
+if (email && adminEmail) {
     adminEmail.textContent = email;
 }
 
 async function fetchAdminData(endpoint) {
-
     const response = await fetch(endpoint, {
         method: "GET",
         headers: {
@@ -43,12 +44,10 @@ async function fetchAdminData(endpoint) {
 }
 
 async function loadDashboard() {
-
     refreshButton.disabled = true;
     complaintMessage.textContent = "Loading dashboard data...";
 
     try {
-
         const results = await Promise.all([
             fetchAdminData("/api/admin/dashboard/stats"),
             fetchAdminData("/api/admin/departments"),
@@ -62,18 +61,14 @@ async function loadDashboard() {
         displayComplaints(results[3]);
 
     } catch (error) {
-
         complaintMessage.textContent = error.message;
 
     } finally {
-
         refreshButton.disabled = false;
-
     }
 }
 
 function displayStatistics(stats) {
-
     document.getElementById("totalCitizens").textContent =
         stats.totalCitizens ?? 0;
 
@@ -109,28 +104,22 @@ function displayStatistics(stats) {
 }
 
 function displayDepartments(departments) {
-
     departmentsTable.replaceChildren();
 
     Object.entries(departments).forEach(function (entry) {
-
         const row = document.createElement("tr");
 
         addCell(row, entry[0]);
         addCell(row, entry[1]);
 
         departmentsTable.appendChild(row);
-
     });
-
 }
 
 function displayOfficers(officers) {
-
     officersTable.replaceChildren();
 
     officers.forEach(function (officer) {
-
         const row = document.createElement("tr");
 
         addCell(row, officer.id);
@@ -147,28 +136,27 @@ function displayOfficers(officers) {
         row.appendChild(roleCell);
 
         officersTable.appendChild(row);
-
     });
 
     if (officers.length === 0) {
-
         const row = document.createElement("tr");
         addCell(row, "No officers registered.");
         officersTable.appendChild(row);
-
     }
-
 }
 
 function displayComplaints(complaints) {
-
+    clearComplaintImageUrls();
     complaintsTable.replaceChildren();
 
     complaints.forEach(function (complaint) {
-
         const row = document.createElement("tr");
 
         addCell(row, complaint.id);
+
+        // Original citizen-reported problem photo
+        addComplaintImageCell(row, complaint);
+
         addCell(row, complaint.category || "N/A");
         addCell(row, complaint.department || "N/A");
 
@@ -187,33 +175,151 @@ function displayComplaints(complaints) {
         addCell(row, complaint.reportCount ?? 0);
 
         complaintsTable.appendChild(row);
-
     });
 
     if (complaints.length === 0) {
-
         complaintMessage.textContent = "No complaints found.";
-
     } else {
-
         complaintMessage.textContent =
             "Showing " + complaints.length + " main complaint(s).";
+    }
+}
 
+function addComplaintImageCell(row, complaint) {
+    const cell = document.createElement("td");
+
+    if (!complaint.imagePath) {
+        cell.textContent = "No photo";
+        cell.className = "complaint-photo-empty";
+        row.appendChild(cell);
+        return;
     }
 
+    cell.textContent = "Loading photo...";
+    cell.className = "complaint-photo-cell";
+
+    row.appendChild(cell);
+
+    loadComplaintImage(complaint.id, cell);
+}
+
+async function loadComplaintImage(complaintId, cell) {
+    try {
+        const response = await fetch(
+            "/api/complaints/" + encodeURIComponent(complaintId) + "/image",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        if (!response.ok) {
+            cell.textContent = "Photo unavailable";
+            return;
+        }
+
+        const blob = await response.blob();
+
+        if (!blob.type.startsWith("image/")) {
+            cell.textContent = "Invalid photo";
+            return;
+        }
+
+        const imageUrl = URL.createObjectURL(blob);
+        complaintImageUrls.add(imageUrl);
+
+        const image = document.createElement("img");
+
+        image.src = imageUrl;
+        image.alt = "Problem reported in complaint " + complaintId;
+        image.className = "complaint-photo-thumbnail";
+        image.title = "Click to view full photo";
+
+        image.addEventListener("click", function () {
+            showComplaintImage(imageUrl, complaintId);
+        });
+
+        cell.replaceChildren(image);
+
+    } catch (error) {
+        cell.textContent = "Photo unavailable";
+        console.error("Complaint image error:", error);
+    }
+}
+
+function showComplaintImage(imageUrl, complaintId) {
+    let modal = document.getElementById("complaintImageModal");
+
+    if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "complaintImageModal";
+        modal.className = "complaint-image-modal";
+
+        const content = document.createElement("div");
+        content.className = "complaint-image-modal-content";
+
+        const closeButton = document.createElement("button");
+        closeButton.type = "button";
+        closeButton.textContent = "×";
+        closeButton.className = "complaint-image-close";
+
+        const heading = document.createElement("h3");
+        heading.id = "complaintImageHeading";
+
+        const fullImage = document.createElement("img");
+        fullImage.id = "complaintFullImage";
+        fullImage.alt = "Full complaint photo";
+
+        closeButton.addEventListener("click", function () {
+            modal.hidden = true;
+        });
+
+        modal.addEventListener("click", function (event) {
+            if (event.target === modal) {
+                modal.hidden = true;
+            }
+        });
+
+        content.appendChild(closeButton);
+        content.appendChild(heading);
+        content.appendChild(fullImage);
+        modal.appendChild(content);
+
+        document.body.appendChild(modal);
+    }
+
+    document.getElementById("complaintImageHeading").textContent =
+        "Problem Photo — Complaint #" + complaintId;
+
+    document.getElementById("complaintFullImage").src = imageUrl;
+
+    modal.hidden = false;
+}
+
+function clearComplaintImageUrls() {
+    complaintImageUrls.forEach(function (url) {
+        URL.revokeObjectURL(url);
+    });
+
+    complaintImageUrls.clear();
+
+    const modal = document.getElementById("complaintImageModal");
+
+    if (modal) {
+        modal.hidden = true;
+    }
 }
 
 function addCell(row, value) {
-
     const cell = document.createElement("td");
     cell.textContent = value ?? "N/A";
 
     row.appendChild(cell);
-
 }
 
 function addBadgeCell(row, value, className) {
-
     const cell = document.createElement("td");
     const badge = document.createElement("span");
 
@@ -222,11 +328,9 @@ function addBadgeCell(row, value, className) {
 
     cell.appendChild(badge);
     row.appendChild(cell);
-
 }
 
 function getStatusClass(status) {
-
     const value = String(status || "").toUpperCase();
 
     if (value === "SUBMITTED" || value === "PENDING") {
@@ -246,11 +350,9 @@ function getStatusClass(status) {
     }
 
     return "status-badge status-default";
-
 }
 
 function getPriorityClass(priority) {
-
     const value = String(priority || "").toUpperCase();
 
     if (value.includes("CRITICAL") || value.includes("VERY HIGH")) {
@@ -270,11 +372,9 @@ function getPriorityClass(priority) {
     }
 
     return "priority-badge priority-default";
-
 }
 
 function formatStatus(status) {
-
     const value = String(status || "").toUpperCase();
 
     if (value === "SUBMITTED" || value === "PENDING") {
@@ -290,7 +390,6 @@ function formatStatus(status) {
     }
 
     return value || "Unknown";
-
 }
 
 refreshButton.addEventListener("click", function () {
@@ -298,21 +397,20 @@ refreshButton.addEventListener("click", function () {
 });
 
 logoutButton.addEventListener("click", function () {
-
     sessionStorage.removeItem("CIVICAI_TOKEN");
     sessionStorage.removeItem("CIVICAI_ROLE");
     sessionStorage.removeItem("CIVICAI_EMAIL");
 
     window.location.href = "index.html";
-
 });
 
 if (token && role === "ADMIN") {
     loadDashboard();
 }
-// ==============================
+
+// =================================
 // ADD OFFICER FUNCTIONALITY
-// ==============================
+// =================================
 
 const addOfficerButton = document.getElementById("addOfficerButton");
 const addOfficerPanel = document.getElementById("addOfficerPanel");
@@ -321,23 +419,19 @@ const addOfficerForm = document.getElementById("addOfficerForm");
 const createOfficerButton = document.getElementById("createOfficerButton");
 const officerFormMessage = document.getElementById("officerFormMessage");
 
-// Open officer registration form
 addOfficerButton.addEventListener("click", function () {
     addOfficerPanel.hidden = false;
     officerFormMessage.textContent = "";
     document.getElementById("officerName").focus();
 });
 
-// Close officer registration form
 closeOfficerForm.addEventListener("click", function () {
     addOfficerPanel.hidden = true;
     addOfficerForm.reset();
     officerFormMessage.textContent = "";
 });
 
-// Submit new officer details
 addOfficerForm.addEventListener("submit", async function (event) {
-
     event.preventDefault();
 
     const officerData = {
@@ -355,7 +449,6 @@ addOfficerForm.addEventListener("submit", async function (event) {
     officerFormMessage.textContent = "Registering officer...";
 
     try {
-
         const response = await fetch("/api/users/admin/create-officer", {
             method: "POST",
             headers: {
@@ -387,19 +480,15 @@ addOfficerForm.addEventListener("submit", async function (event) {
 
         addOfficerForm.reset();
 
-        // Refresh dashboard and registered officers
         await loadDashboard();
 
     } catch (error) {
-
         officerFormMessage.style.color = "#d93025";
         officerFormMessage.textContent =
             error.message || "Unable to connect to the server.";
 
     } finally {
-
         createOfficerButton.disabled = false;
         createOfficerButton.textContent = "Create Officer Account";
-
     }
 });

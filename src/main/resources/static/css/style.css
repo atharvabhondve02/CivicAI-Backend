@@ -1158,3 +1158,87 @@ button:disabled {
 .resolution-upload-panel button {
     margin-top: 4px;
 }
+
+/* ==============================
+   ADMIN COMPLAINT PROBLEM PHOTOS
+============================== */
+
+.complaint-photo-cell {
+    min-width: 115px;
+    text-align: center;
+}
+
+.complaint-photo-thumbnail {
+    width: 85px;
+    height: 65px;
+    object-fit: cover;
+    border-radius: 9px;
+    border: 1px solid #dce2ea;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.complaint-photo-thumbnail:hover {
+    transform: scale(1.07);
+}
+
+.complaint-photo-empty {
+    color: #98a2b3;
+    font-size: 12px;
+}
+
+/* Full image preview */
+
+.complaint-image-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(10, 18, 32, 0.85);
+}
+
+.complaint-image-modal[hidden] {
+    display: none;
+}
+
+.complaint-image-modal-content {
+    position: relative;
+    width: min(850px, 95%);
+    max-height: 90vh;
+    padding: 24px;
+    overflow: auto;
+    background: #ffffff;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.complaint-image-modal-content h3 {
+    margin: 0 40px 18px;
+    color: #172033;
+}
+
+.complaint-image-modal-content img {
+    display: block;
+    max-width: 100%;
+    max-height: 70vh;
+    margin: auto;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+.complaint-image-close {
+    position: absolute;
+    top: 10px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: #edf1f7;
+    color: #172033;
+    font-size: 25px;
+    cursor: pointer;
+}
